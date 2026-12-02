@@ -2,7 +2,7 @@
 Contributors: laurisaarni, whyisjake
 Tags: ai, elevenlabs, text-to-speech, tts, connector
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 1.0.2
 Requires PHP: 7.4
 License: GPL-2.0-or-later
@@ -108,6 +108,7 @@ The service is provided by ElevenLabs (https://elevenlabs.io/). Your use of it i
 * Choose the default model with the `ELEVENLABS_DEFAULT_MODEL_ID` environment variable or constant, the `ai_provider_for_elevenlabs_default_model_id` option, or the filter of the same name
 * Limit the text-to-speech models offered with the `ai_provider_for_elevenlabs_allowed_models` filter
 * Hide models ElevenLabs marks as requiring alpha access, unless the `ai_provider_for_elevenlabs_include_alpha_models` filter enables them
+* Look up the sound generation model without requesting the ElevenLabs model list. On WordPress 7.2 and later, code that names `elevenlabs-sound-generation` directly no longer waits on a `/models` request it does not need
 
 = 1.0.2 =
 * Rename the plugin to "LS AI Provider for ElevenLabs", with the permalink `ls-ai-provider-for-elevenlabs`. The WordPress.org plugin directory requires a plugin name to begin with a distinctive identifier, and "AI Provider" on its own is a generic description; "LS" is the author's initials

@@ -7,6 +7,7 @@ namespace AiProviderForElevenLabs\Tests\Unit\Metadata;
 use PHPUnit\Framework\TestCase;
 use WordPress\AiClient\Files\Enums\FileTypeEnum;
 use WordPress\AiClient\Messages\Enums\ModalityEnum;
+use WordPress\AiClient\Providers\ApiBasedImplementation\AbstractApiBasedModelMetadataDirectory;
 use WordPress\AiClient\Providers\Http\Contracts\HttpTransporterInterface;
 use WordPress\AiClient\Providers\Http\Contracts\RequestAuthenticationInterface;
 use WordPress\AiClient\Providers\Http\DTO\Request;
@@ -166,6 +167,71 @@ class ProviderForElevenLabsModelMetadataDirectoryTest extends TestCase
         );
         $this->assertNotNull($outputFileTypeOption);
         $this->assertTrue($outputFileTypeOption->isSupportedValue(FileTypeEnum::inline()));
+    }
+
+    /**
+     * Tests that only the sound generation model is created without the listing.
+     */
+    public function testExplicitModelMetadataCoversOnlySoundGeneration(): void
+    {
+        $directory = new MockProviderForElevenLabsModelMetadataDirectory();
+
+        $explicit = $directory->exposeCreateModelMetadataForExplicitModelIds(
+            ['eleven_v4', 'elevenlabs-sound-generation', 'unknown-model']
+        );
+
+        $this->assertSame(['elevenlabs-sound-generation'], array_keys($explicit));
+        $this->assertSame([], $directory->exposeCreateModelMetadataForExplicitModelIds(['eleven_v4']));
+    }
+
+    /**
+     * Tests that the explicit sound generation metadata matches the listed entry.
+     *
+     * The AI Client lays explicit metadata over the listed models, so any
+     * difference would change what the listing returns.
+     */
+    public function testExplicitSoundGenerationMetadataMatchesTheListing(): void
+    {
+        $directory = new MockProviderForElevenLabsModelMetadataDirectory();
+
+        $explicit = $directory->exposeCreateModelMetadataForExplicitModelIds(['elevenlabs-sound-generation']);
+        $listed = $directory->exposeSendListModelsRequest();
+
+        $this->assertSame(
+            $listed['elevenlabs-sound-generation']->toArray(),
+            $explicit['elevenlabs-sound-generation']->toArray()
+        );
+    }
+
+    /**
+     * Tests that looking up the sound generation model does not list the models.
+     *
+     * Requires AI Client 1.5.0 or later, the first version that asks the
+     * directory for explicit model metadata.
+     */
+    public function testSoundGenerationLookupSkipsTheModelListing(): void
+    {
+        if (
+            !method_exists(
+                AbstractApiBasedModelMetadataDirectory::class,
+                'createModelMetadataForExplicitModelIds'
+            )
+        ) {
+            $this->markTestSkipped('Requires AI Client 1.5.0 or later.');
+        }
+
+        $directory = new MockProviderForElevenLabsModelMetadataDirectory();
+
+        $this->assertTrue($directory->hasModelMetadata('elevenlabs-sound-generation'));
+        $this->assertSame(
+            'elevenlabs-sound-generation',
+            $directory->getModelMetadata('elevenlabs-sound-generation')->getId()
+        );
+        $this->assertSame(0, $directory->listModelsRequestCount);
+
+        // Text-to-speech models still come from the listing.
+        $this->assertTrue($directory->hasModelMetadata('eleven_v4'));
+        $this->assertSame(1, $directory->listModelsRequestCount);
     }
 
     /**
