@@ -6,7 +6,7 @@
  * Description: Independent WordPress AI Client provider for ElevenLabs text-to-speech and sound effects generation.
  * Requires at least: 6.9
  * Requires PHP: 7.4
- * Version: 1.0.2
+ * Version: 1.1.0
  * Author: Lauri Saarni
  * Author URI: https://profiles.wordpress.org/laurisaarni/
  * License: GPL-2.0-or-later

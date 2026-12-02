@@ -3,7 +3,7 @@ Contributors: laurisaarni, whyisjake
 Tags: ai, elevenlabs, text-to-speech, tts, connector
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://spdx.org/licenses/GPL-2.0-or-later.html
@@ -102,7 +102,7 @@ The service is provided by ElevenLabs (https://elevenlabs.io/). Your use of it i
 
 == Changelog ==
 
-= n.e.x.t =
+= 1.1.0 =
 * Support the Eleven v4 and v4 Turbo models, and Eleven v3 Conversational, including in the built-in model list used when the API key lacks the Models permission. Drop the retired English v1 and Multilingual v1 models from that list
 * Use Eleven v4 by default when a prompt names no model, then Multilingual v2. The provider previously listed models alphabetically, which made the English-only Flash v2 the default
 * Choose the default model with the `ELEVENLABS_DEFAULT_MODEL_ID` environment variable or constant, the `ai_provider_for_elevenlabs_default_model_id` option, or the filter of the same name
@@ -165,6 +165,9 @@ The service is provided by ElevenLabs (https://elevenlabs.io/). Your use of it i
 * Multiple output format support (MP3, PCM, Opus, AAC, ulaw)
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Text-to-speech now uses Eleven v4 when a prompt names no model, instead of Flash v2. To keep another model as the default, set the `ELEVENLABS_DEFAULT_MODEL_ID` constant, the `ai_provider_for_elevenlabs_default_model_id` option or the filter of the same name.
 
 = 1.0.2 =
 Renamed to "LS AI Provider for ElevenLabs" to meet the directory's naming requirements. Filter, option and Composer package names are unchanged, so existing integrations keep working.
