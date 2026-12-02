@@ -28,6 +28,34 @@ class MockProviderForElevenLabsModelMetadataDirectory extends ProviderForElevenL
     public ?bool $alphaModelsIncluded = null;
 
     /**
+     * Number of times the model listing was requested.
+     *
+     * @var int
+     */
+    public int $listModelsRequestCount = 0;
+
+    /**
+     * {@inheritDoc}
+     */
+    protected function sendListModelsRequest(): array
+    {
+        $this->listModelsRequestCount++;
+
+        return parent::sendListModelsRequest();
+    }
+
+    /**
+     * Exposes createModelMetadataForExplicitModelIds for testing.
+     *
+     * @param list<string> $modelIds
+     * @return array<string, ModelMetadata>
+     */
+    public function exposeCreateModelMetadataForExplicitModelIds(array $modelIds): array
+    {
+        return $this->createModelMetadataForExplicitModelIds($modelIds);
+    }
+
+    /**
      * {@inheritDoc}
      */
     protected function resolveAllowedModelIds(): array

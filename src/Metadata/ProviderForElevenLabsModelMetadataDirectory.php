@@ -230,21 +230,65 @@ class ProviderForElevenLabsModelMetadataDirectory extends AbstractOpenAiCompatib
             }
         }
 
-        $soundGenOptions = [
-            new SupportedOption(OptionEnum::inputModalities(), [[ModalityEnum::text()]]),
-            new SupportedOption(OptionEnum::outputModalities(), [[ModalityEnum::audio()]]),
-            new SupportedOption(OptionEnum::outputFileType(), [FileTypeEnum::inline()]),
-            new SupportedOption(OptionEnum::customOptions()),
-        ];
+        $modelsMap[self::SOUND_GENERATION_MODEL_ID] = $this->createSoundGenerationModelMetadata();
 
-        $modelsMap[self::SOUND_GENERATION_MODEL_ID] = new ModelMetadata(
+        return $modelsMap;
+    }
+
+    /**
+     * Creates metadata for explicitly requested models without listing the models.
+     *
+     * The AI Client calls this when a caller names a model, such as through
+     * `usingModel()` or `ProviderRegistry::getProviderModel()`, before it falls
+     * back to the model listing. Only the sound generation model is created here:
+     * its entry never comes from the ElevenLabs `/models` endpoint, so looking it
+     * up should not need that request.
+     *
+     * Text-to-speech models are left to the model listing. It knows which models
+     * the account offers, applies the allowed-models and alpha settings, and
+     * carries the live names and character limits. The AI Client also lays the
+     * metadata returned here over the listed models for the rest of the request,
+     * so built-in data for a text-to-speech model would replace the live entry.
+     *
+     * The AI Client calls this from version 1.5.0, bundled with WordPress 7.2.
+     * Older versions never call it and find the sound generation model in the
+     * model listing.
+     *
+     * @since n.e.x.t
+     *
+     * @param list<string> $modelIds The explicitly requested model IDs.
+     * @return array<string, ModelMetadata> Model metadata keyed by model ID. IDs
+     *                                      left out are looked up in the model listing.
+     */
+    protected function createModelMetadataForExplicitModelIds(array $modelIds): array
+    {
+        if (!in_array(self::SOUND_GENERATION_MODEL_ID, $modelIds, true)) {
+            return [];
+        }
+
+        return [self::SOUND_GENERATION_MODEL_ID => $this->createSoundGenerationModelMetadata()];
+    }
+
+    /**
+     * Creates the metadata for the synthetic sound generation model.
+     *
+     * @since n.e.x.t
+     *
+     * @return ModelMetadata The sound generation model metadata.
+     */
+    private function createSoundGenerationModelMetadata(): ModelMetadata
+    {
+        return new ModelMetadata(
             self::SOUND_GENERATION_MODEL_ID,
             self::SOUND_GENERATION_MODEL_NAME,
             [CapabilityEnum::speechGeneration()],
-            $soundGenOptions
+            [
+                new SupportedOption(OptionEnum::inputModalities(), [[ModalityEnum::text()]]),
+                new SupportedOption(OptionEnum::outputModalities(), [[ModalityEnum::audio()]]),
+                new SupportedOption(OptionEnum::outputFileType(), [FileTypeEnum::inline()]),
+                new SupportedOption(OptionEnum::customOptions()),
+            ]
         );
-
-        return $modelsMap;
     }
 
     /**
